@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 사진으로 선호하는 밝기 찾기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            labBg: '#f3f1fb',
+            labPurple: '#6355c9',
+            labPurpleHover: '#5345b8',
+            labAmber: '#c28a2d',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom touch-friendly range slider styling matching the purple lab aesthetic */
+    input[type='range'].brightness-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input[type='range'].brightness-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: #6355c9;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(99, 85, 201, 0.38);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    input[type='range'].brightness-slider::-webkit-slider-thumb:hover,
+    input[type='range'].brightness-slider::-webkit-slider-thumb:active {
+      transform: scale(1.08);
+      background: #5345b8;
+    }
+
+    input[type='range'].brightness-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: #6355c9;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(99, 85, 201, 0.38);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    input[type='range'].brightness-slider::-moz-range-thumb:hover,
+    input[type='range'].brightness-slider::-moz-range-thumb:active {
+      transform: scale(1.08);
+      background: #5345b8;
+    }
+
+    /* Smooth transition for image brightness */
+    .photo-stage-filter {
+      transition: filter 0.06s linear;
+      will-change: filter;
+    }
+  </style>
+</head>
+<body class="bg-[#f3f1fb] text-slate-900 min-h-screen antialiased selection:bg-[#6355c9]/15 selection:text-[#6355c9]">
+  <!-- Centered mobile-first container -->
+  <div class="w-full max-w-[520px] mx-auto px-4 py-6 sm:px-6 sm:py-8">
+    <!-- Top Header Area -->
+    <header class="mb-5">
+      <p class="text-[11px] sm:text-xs font-bold tracking-[0.14em] uppercase text-[#6355c9] mb-1.5">
+        MATH LAB / 01
+      </p>
+      <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 leading-snug">
+        내 사진으로 선호하는 밝기 찾기
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+        내 사진으로 발견하는 이차함수와 이차부등식
+      </p>
+    </header>
+
+    <main class="space-y-4 sm:space-y-5">
+      <!-- Card 1: 01. 내 사진으로 실험하기 -->
+      <section
+        aria-labelledby="card1-title"
+        class="bg-white rounded-2xl p-4 sm:p-5 shadow-[0_4px_20px_rgba(68,53,128,0.06)] border border-[#e7e4f5]"
+      >
+        <h2 id="card1-title" class="text-sm sm:text-[15px] font-bold text-slate-900 mb-3.5">
+          01. 내 사진으로 실험하기
+        </h2>
+
+        <!-- Interactive Photo Frame -->
+        <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80">
+          <!-- Default SVG Mountain & Lake Landscape Scene -->
+          <div id="default-scene-wrapper" class="w-full h-full photo-stage-filter">
+            <svg
+              viewBox="0 0 800 500"
+              class="w-full h-full object-cover block"
+              role="img"
+              aria-label="기본 산과 호수 풍경 사진"
+            >
+              <defs>
+                <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#1d6fd6" />
+                  <stop offset="58%" stop-color="#58b4f5" />
+                  <stop offset="100%" stop-color="#bfe7ff" />
+                </linearGradient>
+                <linearGradient id="lakeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#1294c8" />
+                  <stop offset="55%" stop-color="#0b6fa4" />
+                  <stop offset="100%" stop-color="#074d78" />
+                </linearGradient>
+                <linearGradient id="sunGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#ffd166" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="forestGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#266b3c" />
+                  <stop offset="100%" stop-color="#123b21" />
+                </linearGradient>
+              </defs>
+
+              <!-- Sky -->
+              <rect x="0" y="0" width="800" height="295" fill="url(#skyGrad)" />
+              <circle cx="620" cy="86" r="110" fill="url(#sunGlow)" />
+              <circle cx="620" cy="86" r="26" fill="#fff7cc" />
+
+              <!-- Soft Clouds -->
+              <g fill="#ffffff" opacity="0.72">
+                <ellipse cx="195" cy="82" rx="58" ry="14" />
+                <ellipse cx="220" cy="74" rx="36" ry="13" />
+                <ellipse cx="470" cy="112" rx="46" ry="11" />
+              </g>
+
+              <!-- Distant Mountain Range -->
+              <polygon points="0,295 130,155 245,235 375,112 520,225 655,142 800,255 800,295" fill="#5c7ea8" />
+              <!-- Snow Caps -->
+              <polygon points="375,112 342,155 365,150 375,164 388,148 412,154" fill="#f8fafc" />
+              <polygon points="655,142 628,172 648,168 656,180 668,167 686,172" fill="#f1f5f9" />
+              <polygon points="130,155 106,186 124,182 132,193 142,181 158,185" fill="#e2e8f0" />
+
+              <!-- Lake -->
+              <rect x="0" y="292" width="800" height="208" fill="url(#lakeGrad)" />
+              <!-- Water Reflection Ripples -->
+              <g stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.45">
+                <line x1="170" y1="322" x2="290" y2="322" />
+                <line x1="340" y1="348" x2="510" y2="348" />
+                <line x1="220" y1="382" x2="430" y2="382" />
+                <line x1="480" y1="418" x2="660" y2="418" />
+                <line x1="140" y1="452" x2="350" y2="452" />
+              </g>
+
+              <!-- Foreground Pine Ridge (Left & Right) -->
+              <path
+                d="M0,240 L75,255 L155,272 L240,288 L330,296 L0,305 Z"
+                fill="url(#forestGrad)"
+              />
+              <path
+                d="M490,296 L585,278 L685,254 L800,232 L800,305 L490,305 Z"
+                fill="url(#forestGrad)"
+              />
+
+              <!-- Stylized Pine Trees along shore -->
+              <g fill="#154727">
+                <polygon points="42,205 18,255 66,255" />
+                <polygon points="42,226 14,278 70,278" />
+                <polygon points="88,225 68,268 108,268" />
+                <polygon points="732,198 704,252 760,252" />
+                <polygon points="732,220 700,276 764,276" />
+                <polygon points="682,224 660,266 704,266" />
+              </g>
+
+              <!-- Rocky Shore & Pebbles -->
+              <path d="M560,305 Q675,295 800,312 L800,355 Q665,332 560,305 Z" fill="#cbd5e1" />
+            </svg>
+          </div>
+
+          <!-- Uploaded User Photo -->
+          <img
+            id="uploaded-photo"
+            alt="학생이 선택한 사진"
+            class="hidden w-full h-full object-cover photo-stage-filter"
+          />
+
+          <!-- Subtle Badge showing current photo source -->
+          <div
+            id="photo-badge"
+            class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/65 backdrop-blur-xs text-[11px] font-medium text-white/95 pointer-events-none"
+          >
+            기본 샘플 사진
+          </div>
+        </div>
+
+        <!-- Hidden File Input for Gallery / Camera on Mobile -->
+        <input
+          id="photo-input"
+          type="file"
+          accept="image/*"
+          class="hidden"
+        />
+
+        <!-- Full-width Purple Button -->
+        <button
+          id="select-photo-btn"
+          type="button"
+          class="mt-3.5 w-full py-3 px-4 rounded-xl bg-[#6355c9] hover:bg-[#5345b8] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>내 사진 선택하기</span>
+        </button>
+
+        <!-- Status / Error Message Box (No alert()) -->
+        <div
+          id="photo-status-msg"
+          role="status"
+          aria-live="polite"
+          class="hidden mt-2.5 px-3 py-2 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200"
+        ></div>
+
+        <!-- Slider Controls -->
+        <div class="mt-5">
+          <div class="flex items-center justify-between mb-2">
+            <label for="brightness-slider" class="text-xs sm:text-[13px] font-semibold text-slate-700">
+              조명 세기
+            </label>
+            <span
+              id="brightness-value"
+              class="text-sm sm:text-[15px] font-extrabold tabular-nums text-[#6355c9]"
+            >
+              5.0
+            </span>
+          </div>
+
+          <input
+            id="brightness-slider"
+            type="range"
+            min="0"
+            max="10"
+            step="0.1"
+            value="5.0"
+            aria-label="조명 세기 슬라이더"
+            class="brightness-slider"
+          />
+
+          <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-400 mt-1.5 select-none">
+            <span>어둡게</span>
+            <span class="text-slate-600 font-semibold">기준</span>
+            <span>밝게</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: 02. 수학 모형 관찰하기 -->
+      <section
+        aria-labelledby="card2-title"
+        class="bg-white rounded-2xl p-4 sm:p-5 shadow-[0_4px_20px_rgba(68,53,128,0.06)] border border-[#e7e4f5]"
+      >
+        <h2 id="card2-title" class="text-sm sm:text-[15px] font-bold text-slate-900 mb-2.5">
+          02. 수학 모형 관찰하기
+        </h2>
+
+        <div class="flex items-end justify-between gap-2">
+          <div>
+            <p class="text-xs font-medium text-slate-500">모형의 품질 점수</p>
+            <p
+              id="score-display"
+              class="text-3xl sm:text-[34px] font-extrabold tracking-tight text-[#6355c9] leading-tight mt-0.5 tabular-nums"
+            >
+              100점
+            </p>
+          </div>
+
+          
+        </div>
+
+        <!-- Quadratic Formula -->
+        <div class="mt-3 py-2 px-3 rounded-xl bg-[#f8f7fd] border border-[#ece9f8] text-center">
+          <p class="text-sm sm:text-[15px] font-semibold text-slate-800 tracking-wide">
+            <span class="italic font-serif text-base">f</span>(<span class="italic font-serif text-base">x</span>)
+            = 100 &minus; 4(<span class="italic font-serif text-base">x</span> &minus; 5)<sup class="text-[11px] font-bold">2</sup>
+          </p>
+        </div>
+
+        <!-- Interactive SVG Graph -->
+        <div class="mt-4 w-full">
+          <svg
+            id="parabola-svg"
+            viewBox="0 0 460 265"
+            class="w-full h-auto block overflow-visible select-none"
+            role="img"
+            aria-label="이차함수 f(x) = 100 - 4(x - 5)^2 그래프"
+          >
+            <!-- Grid & Reference Area dynamically/cleanly drawn -->
+            <g id="graph-layer"></g>
+          </svg>
+        </div>
+
+        <!-- Concise Math Interpretation Note -->
+        <p id="math-feedback" class="mt-2 text-xs text-slate-500 leading-relaxed">현재 조명 세기 <strong>x = 5.0</strong>일 때 점수는 <strong>100점</strong>입니다.</p>
+      </section>
+    </main>
+
+    <!-- Subtle Footer for Classroom Sharing -->
+    <footer class="mt-5 text-center text-[11px] text-slate-400">
+      모바일·PC 브라우저에서 바로 접속해 실험할 수 있습니다.
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * 수학 모형 계산 및 UI 동기화 스크립트
+     * f(x) = 100 - 4(x - 5)^2
+     * x 범위: [0.0, 10.0], y 점수 범위: [0, 100] (0 미만은 0으로 클램프)
+     */
+    (function () {
+      const slider = document.getElementById('brightness-slider');
+      const brightnessValueEl = document.getElementById('brightness-value');
+      const scoreDisplayEl = document.getElementById('score-display');
+      const mathFeedbackEl = document.getElementById('math-feedback');
+
+      const defaultSceneEl = document.getElementById('default-scene-wrapper');
+      const uploadedPhotoEl = document.getElementById('uploaded-photo');
+      const photoInputEl = document.getElementById('photo-input');
+      const selectPhotoBtnEl = document.getElementById('select-photo-btn');
+      const photoBadgeEl = document.getElementById('photo-badge');
+      const photoStatusMsgEl = document.getElementById('photo-status-msg');
+
+      const graphLayerEl = document.getElementById('graph-layer');
+
+      // SVG 좌표계 설정 (viewBox: 0 0 460 265)
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const PLOT = {
+        left: 46,
+        right: 436,
+        top: 24,
+        bottom: 224,
+        xMin: 0,
+        xMax: 10,
+        yMin: 0,
+        yMax: 105,
+      };
+
+      const plotWidth = PLOT.right - PLOT.left;
+      const plotHeight = PLOT.bottom - PLOT.top;
+
+      // 수학적 좌표(x, y)를 SVG 픽셀 좌표로 변환
+      function toSvgX(x) {
+        return PLOT.left + ((x - PLOT.xMin) / (PLOT.xMax - PLOT.xMin)) * plotWidth;
+      }
+
+      function toSvgY(y) {
+        return PLOT.bottom - ((y - PLOT.yMin) / (PLOT.yMax - PLOT.yMin)) * plotHeight;
+      }
+
+      // 이차함수 f(x) = 100 - 4(x - 5)^2 (최소 0점으로 클램프)
+      function evaluateModel(x) {
+        const clampedX = Math.max(0, Math.min(10, x));
+        const raw = 100 - 4 * Math.pow(clampedX - 5, 2);
+        return Math.max(0, raw);
+      }
+
+      // 슬라이더 값 x(0~10)를 CSS brightness 필터 값으로 변환
+      // x = 5.0일 때 brightness(1) (기준), x = 0일 때 brightness(0.25), x = 10일 때 brightness(1.85)
+      function xToCssBrightness(x) {
+        if (x <= 5) {
+          // 0 -> 0.25, 5 -> 1.0
+          return 0.25 + (x / 5) * 0.75;
+        }
+        // 5 -> 1.0, 10 -> 1.85
+        return 1.0 + ((x - 5) / 5) * 0.85;
+      }
+
+      // 슬라이더 트랙 채움 비율 업데이트
+      function updateSliderTrack(x) {
+        const pct = ((x - 0) / (10 - 0)) * 100;
+        slider.style.background = `linear-gradient(to right, #6355c9 0%, #6355c9 ${pct}%, #e2dff2 ${pct}%, #e2dff2 100%)`;
+      }
+
+      // SVG 요소 생성 헬퍼
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      // 그래프 전체 렌더링 (정적 축 + 동적 곡선/마커)
+      function renderGraph(currentX, currentScore) {
+        graphLayerEl.innerHTML = '';
+
+        const y100Svg = toSvgY(100);
+        const y0Svg = toSvgY(0);
+        const x0Svg = toSvgX(0);
+        const x10Svg = toSvgX(10);
+
+        // 3. y = 100 보조 수평선 (아주 연하게)
+        graphLayerEl.appendChild(
+          createSvgEl('line', {
+            x1: x0Svg,
+            y1: y100Svg,
+            x2: x10Svg,
+            y2: y100Svg,
+            stroke: '#e2e8f0',
+            'stroke-width': '1',
+            'stroke-dasharray': '2 3',
+          })
+        );
+
+        // 4. 세로축(y축) 및 가로축(x축)
+        graphLayerEl.appendChild(
+          createSvgEl('line', {
+            x1: x0Svg,
+            y1: PLOT.top - 4,
+            x2: x0Svg,
+            y2: y0Svg,
+            stroke: '#64748b',
+            'stroke-width': '1.4',
+          })
+        );
+        graphLayerEl.appendChild(
+          createSvgEl('line', {
+            x1: x0Svg,
+            y1: y0Svg,
+            x2: PLOT.right + 4,
+            y2: y0Svg,
+            stroke: '#64748b',
+            'stroke-width': '1.4',
+          })
+        );
+
+        // 세로축 눈금 '100'
+        const y100Text = createSvgEl('text', {
+          x: x0Svg - 8,
+          y: y100Svg + 4,
+          'text-anchor': 'end',
+          fill: '#475569',
+          'font-size': '12',
+          'font-weight': '600',
+        });
+        y100Text.textContent = '100';
+        graphLayerEl.appendChild(y100Text);
+
+        // 가로축 눈금: 0, 3, 5, 7, 10
+        const xTicks = [0, 3, 5, 7, 10];
+        xTicks.forEach((tickVal) => {
+          const tx = toSvgX(tickVal);
+          graphLayerEl.appendChild(
+            createSvgEl('line', {
+              x1: tx,
+              y1: y0Svg,
+              x2: tx,
+              y2: y0Svg + 4,
+              stroke: '#64748b',
+              'stroke-width': '1.2',
+            })
+          );
+
+          const label = createSvgEl('text', {
+            x: tx,
+            y: y0Svg + 19,
+            'text-anchor': 'middle',
+            fill: tickVal === 5 ? '#6355c9' : '#475569',
+            'font-size': '12',
+            'font-weight': tickVal === 5 ? '700' : '600',
+          });
+          label.textContent = String(tickVal);
+          graphLayerEl.appendChild(label);
+        });
+
+        // 5. 포물선 경로 생성 (x: 0 -> 10, y는 0 이상으로 클램프)
+        const steps = 120;
+        let pathD = '';
+        for (let i = 0; i <= steps; i++) {
+          const xVal = (i / steps) * 10;
+          const yVal = evaluateModel(xVal);
+          const px = toSvgX(xVal).toFixed(2);
+          const py = toSvgY(yVal).toFixed(2);
+          pathD += (i === 0 ? 'M ' : ' L ') + `${px} ${py}`;
+        }
+
+        graphLayerEl.appendChild(
+          createSvgEl('path', {
+            d: pathD,
+            fill: 'none',
+            stroke: '#6355c9',
+            'stroke-width': '3',
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+          })
+        );
+
+        // 6. 현재 점 (x, f(x)) 위치 표시
+        const markerX = toSvgX(currentX);
+        const markerY = toSvgY(currentScore);
+
+        // 현재 위치에서 축으로 이어지는 얇은 안내선
+        graphLayerEl.appendChild(
+          createSvgEl('line', {
+            x1: markerX,
+            y1: markerY,
+            x2: markerX,
+            y2: y0Svg,
+            stroke: '#6355c9',
+            'stroke-width': '1',
+            'stroke-dasharray': '3 3',
+            opacity: '0.45',
+          })
+        );
+
+        // 외곽 글로우 링
+        graphLayerEl.appendChild(
+          createSvgEl('circle', {
+            cx: markerX,
+            cy: markerY,
+            r: '9',
+            fill: '#6355c9',
+            opacity: '0.18',
+          })
+        );
+
+        // 중심 원 마커
+        graphLayerEl.appendChild(
+          createSvgEl('circle', {
+            cx: markerX,
+            cy: markerY,
+            r: '5.5',
+            fill: '#6355c9',
+            stroke: '#ffffff',
+            'stroke-width': '2',
+          })
+        );
+      }
+
+      // 상태 메시지 표시 헬퍼
+      function showStatusMessage(message, isError = false) {
+        photoStatusMsgEl.textContent = message;
+        photoStatusMsgEl.className = isError
+          ? 'mt-2.5 px-3 py-2 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 block'
+          : 'mt-2.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#f5f3ff] text-[#5345b8] border border-[#dcd6f7] block';
+      }
+
+      function hideStatusMessage() {
+        photoStatusMsgEl.classList.add('hidden');
+        photoStatusMsgEl.textContent = '';
+      }
+
+      // 전체 화면 상태 업데이트
+      function updateAll() {
+        const xVal = parseFloat(slider.value);
+        const safeX = Number.isNaN(xVal) ? 5.0 : Math.max(0, Math.min(10, xVal));
+        const formattedX = safeX.toFixed(1);
+
+        const rawScore = evaluateModel(safeX);
+        // 소수점 첫째 자리까지 표시하되 정수면 깔끔하게 표시
+        const isWhole = Math.abs(rawScore - Math.round(rawScore)) < 1e-6;
+        const formattedScore = isWhole ? `${Math.round(rawScore)}점` : `${rawScore.toFixed(1)}점`;
+
+        brightnessValueEl.textContent = formattedX;
+        scoreDisplayEl.textContent = formattedScore;
+        updateSliderTrack(safeX);
+
+        // 사진 밝기 적용
+        const cssBrightness = xToCssBrightness(safeX).toFixed(3);
+        const filterStr = `brightness(${cssBrightness})`;
+        defaultSceneEl.style.filter = filterStr;
+        uploadedPhotoEl.style.filter = filterStr;
+
+        mathFeedbackEl.innerHTML =
+          `현재 조명 세기 <strong class="text-slate-700 font-semibold">x = ${formattedX}</strong>일 때 점수는 ` +
+          `<strong class="text-[#6355c9] font-semibold">${formattedScore}</strong>입니다.`;
+
+        renderGraph(safeX, rawScore);
+      }
+
+      // 파일 선택 버튼 클릭 -> 숨겨진 file input 실행
+      selectPhotoBtnEl.addEventListener('click', function () {
+        try {
+          photoInputEl.click();
+        } catch (err) {
+          showStatusMessage('사진 선택 창을 여는 중 문제가 발생했습니다.', true);
+        }
+      });
+
+      // 사진 파일 변경 처리
+      photoInputEl.addEventListener('change', function (event) {
+        try {
+          const file = event.target.files && event.target.files[0];
+          if (!file) return;
+
+          if (!file.type || !file.type.startsWith('image/')) {
+            showStatusMessage('이미지 파일(JPG, PNG, HEIC 등)을 선택해 주세요.', true);
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onload = function (loadEvent) {
+            const resultUrl = loadEvent.target && loadEvent.target.result;
+            if (typeof resultUrl === 'string') {
+              uploadedPhotoEl.src = resultUrl;
+              uploadedPhotoEl.classList.remove('hidden');
+              defaultSceneEl.classList.add('hidden');
+              photoBadgeEl.textContent = '내 사진 적용됨';
+              hideStatusMessage();
+            }
+          };
+          reader.onerror = function () {
+            showStatusMessage('선택한 사진을 불러오지 못했습니다. 다른 사진을 시도해 보세요.', true);
+          };
+          reader.readAsDataURL(file);
+        } catch (err) {
+          showStatusMessage('사진 처리 중 오류가 발생했습니다.', true);
+        }
+      });
+
+      // 슬라이더 입력 이벤트 (마우스 드래그 및 모바일 터치 모두 대응)
+      // Explicit pointer dragging for mouse, touch and pen.
+      let activePointer = null;
+      function updateFromPointer(event) {
+        const rect = slider.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left - 14) / Math.max(1, rect.width - 28)));
+        slider.value = (Math.round(ratio * 100) / 10).toFixed(1);
+        updateAll();
+      }
+      slider.addEventListener('pointerdown', function (event) {
+        if (activePointer !== null || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        event.preventDefault();
+        slider.focus({ preventScroll: true });
+        activePointer = event.pointerId;
+        slider.setPointerCapture(event.pointerId);
+        updateFromPointer(event);
+      });
+      slider.addEventListener('pointermove', function (event) {
+        if (event.pointerId === activePointer) updateFromPointer(event);
+      });
+      slider.addEventListener('pointerup', function (event) {
+        if (event.pointerId !== activePointer) return;
+        updateFromPointer(event);
+        activePointer = null;
+      });
+      for (const type of ['pointercancel', 'lostpointercapture']) {
+        slider.addEventListener(type, function (event) {
+          if (event.pointerId === activePointer) activePointer = null;
+        });
+      }
+      slider.addEventListener('input', updateAll);
+      slider.addEventListener('change', updateAll);
+
+      // 초기 렌더링
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
